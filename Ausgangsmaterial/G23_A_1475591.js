@@ -128,7 +128,20 @@ function quad(a, b, c, d) {
 	   colorsArray.push(colors[a]);
 	
      // durch die beiden Dreiecke wurden 6 Eckpunkte in die Array eingetragen
-     numVertices += 6;    
+     numVertices += 6;   
+     
+}
+
+
+function triangle(a, b, c) {
+    var t1 = subtract(vertices[b], vertices[a]);
+    var t2 = subtract(vertices[c], vertices[a]);
+    var normal = vec3(cross(t1, t2));
+
+    pointsArray.push(vertices[a], vertices[b], vertices[c]);
+    normalsArray.push(normal, normal, normal);
+    colorsArray.push(colors[a], colors[a], colors[a]);
+    numVertices += 3;
 }
 
 
@@ -174,8 +187,13 @@ function drawCube()
     
     
     // die eingetragenen Werte werden an den Shader übergeben
+    uploadGeometryToGPU();
+
     
-        gl.bindBuffer( gl.ARRAY_BUFFER, nBuffer );
+}
+
+function uploadGeometryToGPU() {
+            gl.bindBuffer( gl.ARRAY_BUFFER, nBuffer );
     gl.bufferData( gl.ARRAY_BUFFER, flatten(normalsArray), gl.STATIC_DRAW );
     
     var vNormal = gl.getAttribLocation( program, "vNormal" );
@@ -195,7 +213,33 @@ function drawCube()
     var cPosition = gl.getAttribLocation(program, "vColor");
     gl.vertexAttribPointer(cPosition, 4, gl.FLOAT, false, 0, 0);
     gl.enableVertexAttribArray(cPosition);
-    
+}
+
+
+function drawPyramid()
+{
+
+        vertices = [
+        vec4( 2, 0, 1, 1.0 ),     //1
+        vec4( 2, 0, -1, 1.0 ),    //2
+        vec4( -2, 0, -1, 1.0 ),   //3
+        vec4( -2, 0, 1, 1.0 ),    //4
+        vec4(0.0, 4.0, 0.0, 1.0)  //5
+    ];
+
+colors = Array(5).fill(vec4(1.0, 0.8, 0.0, 1.0));
+
+quad(0, 3, 2, 1);   // Grundfläche
+triangle(0, 1, 4);  // Seitenflächen
+triangle(1, 2, 4);
+triangle(2, 3, 4);
+triangle(3, 0, 4);
+
+uploadGeometryToGPU();
+
+
+
+
 }
 
 
@@ -408,6 +452,27 @@ function displayScene(){
 
    gl.drawArrays( gl.TRIANGLES, 0, numVertices );
 
+   numVertices = 0;
+pointsArray.length = 0;
+normalsArray.length = 0;
+colorsArray.length = 0;
+
+drawPyramid();
+gl.uniformMatrix4fv(
+    gl.getUniformLocation(program, "modelMatrix"),
+    false,
+    flatten(sceneRotation)
+);
+
+normalMat = transpose(inverse(mult(view, sceneRotation)));
+gl.uniformMatrix4fv(
+    gl.getUniformLocation(program, "normalMatrix"),
+    false,
+    flatten(normalMat)
+);
+
+calculateLights(vec4(1.0, 0.8, 0.0, 1.0));
+gl.drawArrays(gl.TRIANGLES, 0, numVertices);
 
 } // Ende der Funktion displayScene()
 
