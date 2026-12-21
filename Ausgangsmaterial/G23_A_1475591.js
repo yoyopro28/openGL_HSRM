@@ -64,6 +64,7 @@ var rotating = true;
 // Variablen, um die Anzahl der Frames pro Sekunde zu ermitteln
 var then = Date.now() / 1000;
 var counter = 0;
+const FRAME_INTERVAL = 20;
 
 // OpenGL-Speicherobjekt f�r Farben
 var nBuffer;
@@ -399,6 +400,17 @@ var render = function(){
     // der Frame fertig gezeichnet ist, wird veranlasst, dass der nächste Frame gezeichnet wird. Dazu wird wieder
     // die die Funktion aufgerufen, welche durch die Variable render spezifiziert wird
     
+    counter++;
+
+    if (counter === FRAME_INTERVAL) {
+
+        
+        var now = Date.now() / 1000;
+        var fps = counter / (now - then);
+        then = now;
+        document.getElementById("fps").innerHTML = "FPS: " + fps.toFixed(1);
+        counter = 0;
+    }
 
 
 }
