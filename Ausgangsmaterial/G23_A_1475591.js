@@ -59,6 +59,8 @@ var colorsArray = [];
 // Variablen für die Drehung des Würfels
 var axis = 0;
 var theta =[0, 0, 0];
+var ownZAngle = 0;
+var lastFrameTime = 0;
 var rotating = true;
 
 // Variablen, um die Anzahl der Frames pro Sekunde zu ermitteln
@@ -342,7 +344,10 @@ function displayScene(){
     // für die Matrizenrechnung aus dem externen Javascript MV.js verwendet
    
    // Initialisierung mit der Einheitsmatrix 
-	 model = mat4();    
+	 model = mat4();
+   
+     
+
    
    // Das Objekt wird am Ende noch um die x-Achse rotiert 
    model = mult(model, rotate(theta[0], [1, 0, 0] ));
@@ -352,7 +357,12 @@ function displayScene(){
     
    // Als erstes wird das Objekt um die z-Achse rotiert 
    model = mult(model, rotate(theta[2], [0, 0, 1] ));
+
+   // Die Model-Matrix wird mit einer Verschiebung in Richtung der x-Achse, y-Achse und z-Achse multipliziert
+   model = mult(model, translate(5.0, 0.0, 1.0));
 	
+   model = mult(model, rotate(ownZAngle, [0, 0, 1]));
+
    // die Model-Matrix ist fertig berechnet und wird an die Shader übergeben 
  	 gl.uniformMatrix4fv( gl.getUniformLocation(program, "modelMatrix"), false, flatten(model) );
     
@@ -381,6 +391,9 @@ function displayScene(){
 //
 
 var render = function(){
+
+    var now = Date.now() / 1000;
+    
     
     // den Framebuffer (hier wird das Bild hineingeschrieben) und den z-Buffer (wird für Verdeckungsrechnung benötigt)
     // initialisieren.
@@ -391,6 +404,10 @@ var render = function(){
          if (rotating) {
          theta[axis] += 2.0;
      }
+
+     // Die eigene Drehung um die z-Achse wird aktualisiert
+     ownZAngle += (now - lastFrameTime) * 36.0; // 36° pro Sekunde
+     lastFrameTime = now;
 
      requestAnimFrame(render);
             
@@ -405,7 +422,7 @@ var render = function(){
     if (counter === FRAME_INTERVAL) {
 
         
-        var now = Date.now() / 1000;
+        
         var fps = counter / (now - then);
         then = now;
         document.getElementById("fps").innerHTML = "FPS: " + fps.toFixed(1);
@@ -476,6 +493,9 @@ cBuffer = gl.createBuffer();
         axis = 2;};
    	
 		// jetzt kann mit dem Rendern der Szene begonnen werden  
+
+
+lastFrameTime = Date.now() / 1000
     render();
 }
 
