@@ -358,6 +358,8 @@ function displayScene(){
    // Als erstes wird das Objekt um die z-Achse rotiert 
    model = mult(model, rotate(theta[2], [0, 0, 1] ));
 
+   var sceneRotation = model;
+
    // Die Model-Matrix wird mit einer Verschiebung in Richtung der x-Achse, y-Achse und z-Achse multipliziert
    model = mult(model, translate(5.0, 0.0, 1.0));
 	
@@ -379,6 +381,31 @@ function displayScene(){
    // und dabei die jeweiligen attribute - Variablen für jeden einzelnen Vertex gesetzt
    // außerdem wird OpenGL mitgeteilt, dass immer drei Vertices zu einem Dreieck im Rasterisierungsschritt
    // zusammengesetzt werden sollen
+   gl.drawArrays( gl.TRIANGLES, 0, numVertices );
+
+
+    var secondModel = mult(sceneRotation, translate(5.0, 0.0, -3.0));
+    secondModel = mult(secondModel, scalem(2, 2, 2));
+    secondModel = mult(secondModel, rotate(ownZAngle * 2, [1, 0, 0]))
+    gl.uniformMatrix4fv(gl.getUniformLocation(program,
+         "modelMatrix"), false, flatten(secondModel));
+
+            normalMat = mat4();
+   normalMat = mult( view, secondModel );
+   normalMat = inverse( normalMat );
+   normalMat = transpose( normalMat );
+
+    	 gl.uniformMatrix4fv( gl.getUniformLocation(program, "normalMatrix"), false, flatten(normalMat) );
+
+    
+
+	      var materialDiffuse = vec4( 0, 1, 0.0, 1.0);
+    
+        // die Beleuchtung wird durchgeführt und das Ergebnis an den Shader übergeben
+        calculateLights( materialDiffuse );
+         
+
+
    gl.drawArrays( gl.TRIANGLES, 0, numVertices );
 
 
