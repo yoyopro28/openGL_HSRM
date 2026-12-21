@@ -59,18 +59,19 @@ var colorsArray = [];
 // Variablen für die Drehung des Würfels
 var axis = 0;
 var theta =[0, 0, 0];
+var rotating = true;
 
 // Variablen, um die Anzahl der Frames pro Sekunde zu ermitteln
 var then = Date.now() / 1000;
 var counter = 0;
 
-// OpenGL-Speicherobjekt f�r Farben
+// OpenGL-Speicherobjekt f�r Farben
 var nBuffer;
 
-// OpenGL-Speicherobjekt f�r Vertices
+// OpenGL-Speicherobjekt f�r Vertices
 var vBuffer;
 
-// OpenGL-Speicherobjekt f�r Normalen
+// OpenGL-Speicherobjekt f�r Normalen
 var nBuffer;
 
 /*** Hilfsfunktionen zum Zeichnen von Objekten */
@@ -386,14 +387,20 @@ var render = function(){
     
     
     // Durchführung der Animation: der Würfel wird um 2° weiter gedreht und zwar um die aktuell ausgewählte Achse
-    theta[axis] += 2.0;
+         if (rotating) {
+         theta[axis] += 2.0;
+     }
+
+     requestAnimFrame(render);
             
     // jetzt kann die Szene gezeichnet werden
     displayScene();
         
     // der Frame fertig gezeichnet ist, wird veranlasst, dass der nächste Frame gezeichnet wird. Dazu wird wieder
     // die die Funktion aufgerufen, welche durch die Variable render spezifiziert wird
-    // requestAnimFrame(render);
+    
+
+
 }
 
 
@@ -443,9 +450,18 @@ cBuffer = gl.createBuffer();
     // die Callbacks für das Anklicken der Buttons wird festgelegt
     // je nachdem, ob man den x-Achsen, y-Achsen oder z-Achsen-Button klickt, hat
     // axis einen anderen Wert
-    document.getElementById("ButtonX").onclick = function(){axis = 0;};
-    document.getElementById("ButtonY").onclick = function(){axis = 1;};
-    document.getElementById("ButtonZ").onclick = function(){axis = 2;};
+        document.getElementById("ButtonT").onclick = function(){
+        rotating = !rotating;
+    };
+    document.getElementById("ButtonX").onclick = function(){
+        rotating = true;
+        axis = 0;};
+    document.getElementById("ButtonY").onclick = function(){
+        rotating = true;
+        axis = 1;};
+    document.getElementById("ButtonZ").onclick = function(){
+        rotating = true;
+        axis = 2;};
    	
 		// jetzt kann mit dem Rendern der Szene begonnen werden  
     render();
