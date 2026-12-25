@@ -21,6 +21,7 @@ var gl;
 
 // Referenz auf die Shaderprogramme
 var program;
+var drawDebugGrid;
 
 // Matrix für die Umrechnung Objektkoordinaten -> Weltkoordinaten
 var model;
@@ -61,7 +62,7 @@ var axis = 0;
 var theta =[0, 0, 0];
 var ownZAngle = 0;
 var lastFrameTime = 0;
-var rotating = true;
+var rotating = false;
 
 // Variablen, um die Anzahl der Frames pro Sekunde zu ermitteln
 var then = Date.now() / 1000;
@@ -220,11 +221,11 @@ function drawPyramid()
 {
 
         vertices = [
-        vec4( 2, 0, 1, 1.0 ),     //1
-        vec4( 2, 0, -1, 1.0 ),    //2
-        vec4( -2, 0, -1, 1.0 ),   //3
-        vec4( -2, 0, 1, 1.0 ),    //4
-        vec4(0.0, 4.0, 0.0, 1.0)  //5
+        vec4( 2, 0, 1, 1.0 ),     //0
+        vec4( 2, 0, -1, 1.0 ),    //1
+        vec4( -2, 0, -1, 1.0 ),   //2
+        vec4( -2, 0, 1, 1.0 ),    //3
+        vec4(0.0, 4.0, 0.0, 1.0)  //4
     ];
 
 colors = Array(5).fill(vec4(1.0, 0.8, 0.0, 1.0));
@@ -474,6 +475,52 @@ gl.uniformMatrix4fv(
 calculateLights(vec4(1.0, 0.8, 0.0, 1.0));
 gl.drawArrays(gl.TRIANGLES, 0, numVertices);
 
+var redModel = mult(sceneRotation, translate(0, 4, 0));
+redModel = mult(redModel, rotate(180, [1, 0, 0]));
+redModel = mult(redModel, translate(0, -4, 0));
+
+gl.uniformMatrix4fv(
+    gl.getUniformLocation(program, "modelMatrix"),
+    false,
+    flatten(redModel)
+);
+
+
+
+normalMat = transpose(inverse(mult(view, redModel)));
+gl.uniformMatrix4fv(
+    gl.getUniformLocation(program, "normalMatrix"),
+    false,
+    flatten(normalMat)
+);
+
+calculateLights(vec4(1.0, 0.0, 0.0, 1.0));
+gl.drawArrays(gl.TRIANGLES, 0, numVertices);
+
+
+var tiltAngle = Math.atan2(-16, 4) * 180 / Math.PI;
+var blueModel = mult(redModel, translate(0, 4/3, -2/3));
+blueModel = mult(blueModel, rotate(tiltAngle, [1, 0, 0]));
+blueModel = mult(blueModel, scalem(0.4, 0.4, 0.4));
+
+gl.uniformMatrix4fv(
+    gl.getUniformLocation(program, "modelMatrix"),
+    false,
+    flatten(blueModel
+    )
+);
+
+
+normalMat = transpose(inverse(mult(view, blueModel)));
+gl.uniformMatrix4fv(
+    gl.getUniformLocation(program, "normalMatrix"),
+    false,
+    flatten(normalMat)
+);
+
+calculateLights(vec4(0.0, 0.0, 1.0, 1.0));
+gl.drawArrays(gl.TRIANGLES, 0, numVertices);
+drawDebugGrid(sceneRotation);
 } // Ende der Funktion displayScene()
 
 
@@ -562,6 +609,7 @@ window.onload = function init() {
     
     // die über die Refenz "program" zugänglichen Shader werden aktiviert
     gl.useProgram( program );
+    drawDebugGrid = createDebugGrid(gl, program, document.getElementById("DebugGrid"))
 
 	// OpenGL Speicherobjekte anlegen
 vBuffer = gl.createBuffer();
