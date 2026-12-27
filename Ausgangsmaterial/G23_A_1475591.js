@@ -257,7 +257,7 @@ function setCamera()
     var camIndex = document.getElementById("Cameralist").selectedIndex;
 
     // Punkt, an dem die Kamera steht  
-	  var eye;
+	var eye;
   
     // Punkt, auf den die Kamera schaut
     var vrp;
@@ -270,7 +270,27 @@ function setCamera()
 		    eye = vec3(12.0,12.0,4.0);
      		vrp = vec3(0.0,0.0,0.0);
      		upv = vec3(0.0,1.0,0.0);
-	  };
+	  } else if (camIndex == 1){
+        // hier wird die zweite Kameraposition definiert
+            eye = vec3(10.0,0.0,0);
+     		vrp = vec3(0.0,0.0,0.0);
+     		upv = vec3(0.0,1.0,0.0);
+      } else if (camIndex == 2){
+        // hier wird die dritte Kameraposition definiert
+            eye = vec3(0.0,10.0,0);
+     		vrp = vec3(0.0,0.0,0.0);
+     		upv = vec3(1.0,0.0,0.0);
+      } else if (camIndex == 3){
+        // hier wird die vierte Kameraposition definiert
+            eye = vec3(0.0,0.0,10.0);
+     		vrp = vec3(0.0,0.0,0.0);
+     		upv = vec3(0.0,1.0,0.0);
+      } else if (camIndex == 4){
+        // hier wird die fünfte Kameraposition definiert
+		    eye = vec3(12.0,12.0,4.0);
+     		vrp = vec3(0.0,4.0,0.0);
+     		upv = vec3(0.0,1.0,0.0);
+      }
 
     // hier wird die Viewmatrix unter Verwendung einer Hilfsfunktion berechnet,
     // die in einem externen Javascript (MV.js) definiert wird
