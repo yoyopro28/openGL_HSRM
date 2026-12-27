@@ -167,14 +167,14 @@ function drawCube()
 
     // hier werden verschiedene Farben definiert (je eine pro Eckpunkt)
     colors = [
-        vec4(1.0, 0.0, 0.0, 1.0), 
-	      vec4(1.0, 1.0, 0.0, 1.0),
-        vec4(0.0, 1.0, 0.0, 1.0),
-        vec4(0.0, 1.0, 1.0, 1.0),
-	      vec4(0.0, 0.0, 1.0, 1.0),
-	      vec4(1.0, 0.0, 1.0, 1.0),
+        vec4(0.0, 0.0, 0.0, 1.0), 
+	    vec4(1.0, 0.0, 0.0, 1.0),
+        vec4(0.0, 0.0, 0.0, 1.0),
         vec4(1.0, 0.0, 0.0, 1.0),
-	      vec4(1.0, 1.0, 0.0, 1.0)
+	    vec4(1.0, 0.0, 0.0, 1.0),
+	    vec4(0.0, 0.0, 0.0, 1.0),
+        vec4(1.0, 0.0, 0.0, 1.0),
+	    vec4(0.0, 0.0, 0.0, 1.0),
     ];
 
     // und hier werden die Daten der 6 Seiten des Würfels in die globalen Arrays eingetragen
@@ -330,12 +330,24 @@ function calculateLights( materialDiffuse )
     // die Farbe der Lichtquelle im diffusen Licht
     var lightDiffuse = vec4( 1.0, 1.0, 1.0, 1.0 );
 
+    var lightSpecular = vec4( 1.0, 1.0, 1.0, 1.0 );
+
+    var lightAmbient = vec4( 0.2, 0.2, 0.2, 1.0 );
+
+    var materialAmbient = materialDiffuse;
+
+    var materialSpecular = vec4( 1.0, 1.0, 1.0, 1.0 );
+
+    
+
     
     // dann wird schon ein Teil der Beleuchtungsrechnung ausgeführt - das könnte man auch im Shader machen
     // aber dort würde diese Rechnung für jeden Eckpunkt (unnötigerweise) wiederholt werden. Hier rechnen wir
     // das Produkt aus lightDiffuse und materialDiffuse einmal aus und übergeben das Resultat. Zur Multiplikation
     // der beiden Vektoren nutzen wir die Funktion mult aus einem externen Javascript (MV.js)
     var diffuseProduct = mult(lightDiffuse, materialDiffuse);
+    var ambientProduct = mult(lightAmbient, materialAmbient);
+    var specularProduct = mult(lightSpecular, materialSpecular);
         
     // die Werte für die Beleuchtungsrechnung werden an die Shader übergeben
 
@@ -345,6 +357,11 @@ function calculateLights( materialDiffuse )
 
     // Übergabe des diffuseProduct
      gl.uniform4fv(gl.getUniformLocation(program, "diffuseProduct"), flatten(diffuseProduct) );
+
+    gl.uniform4fv(gl.getUniformLocation(program, "ambientProduct"), flatten(ambientProduct));
+    gl.uniform4fv(gl.getUniformLocation(program, "specularProduct"), flatten(specularProduct));
+
+    gl.uniform1f(gl.getUniformLocation(program, "shininess"), 100.0);
        
 }
 
@@ -381,7 +398,7 @@ function displayScene(){
     drawCube();
     
     // es wird festgelegt, ob eine Beleuchtungsrechnung für das Objekt durchgeführt wird oder nicht
-    var lighting = true; // Beleuchtungsrechnung wird durchgeführt
+    var lighting = false; // Beleuchtungsrechnung wird nicht durchgeführt
     
     // die Information über die Beleuchtungsrechnung wird an die Shader weitergegeben
     gl.uniform1i(gl.getUniformLocation(program, "lighting"),lighting);
@@ -447,6 +464,8 @@ function displayScene(){
    // außerdem wird OpenGL mitgeteilt, dass immer drei Vertices zu einem Dreieck im Rasterisierungsschritt
    // zusammengesetzt werden sollen
    gl.drawArrays( gl.TRIANGLES, 0, numVertices );
+
+   gl.uniform1i(gl.getUniformLocation(program, "lighting"), true);
 
 
     var secondModel = mult(sceneRotation, translate(5.0, 0.0, -3.0));
