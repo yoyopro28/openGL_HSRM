@@ -63,6 +63,7 @@ var theta = [0, 0, 0];
 var ownZAngle = 0;
 var lastFrameTime = 0;
 var rotating = false;
+var cartoonEnabled = true;
 
 // Variablen, um die Anzahl der Frames pro Sekunde zu ermitteln
 var then = Date.now() / 1000;
@@ -566,6 +567,32 @@ function displayScene() {
 
   calculateLights(vec4(0.0, 0.0, 1.0, 1.0));
   gl.drawArrays(gl.TRIANGLES, 0, numVertices);
+
+  if (teapotVertexIndexBuffer) {
+    bindTeapotBuffers();
+      var teapotModel = mult(sceneRotation, translate(-5.0, 0.0, 6.0));
+  teapotModel = mult(teapotModel, scalem(0.3, 0.3, 0.3));
+  teapotModel = mult(teapotModel, rotate(ownZAngle * 2, [0, 1, 0]));
+
+    gl.uniformMatrix4fv(
+    gl.getUniformLocation(program, "modelMatrix"),
+    false,
+    flatten(teapotModel),
+  );
+
+  normalMat = transpose(inverse(mult(view, teapotModel)));
+  gl.uniformMatrix4fv(
+    gl.getUniformLocation(program, "normalMatrix"),
+    false,
+    flatten(normalMat),
+  );
+  
+calculateLights(vec4(0.7, 0.7, 0.7, 1.0));
+  gl.uniform1i(gl.getUniformLocation(program, "isTeapot"), true);
+  gl.uniform1i(gl.getUniformLocation(program, "cartoonEnabled"), cartoonEnabled);
+  gl.drawElements(gl.TRIANGLES, teapotVertexIndexBuffer.numItems, gl.UNSIGNED_SHORT, 0);
+  gl.uniform1i(gl.getUniformLocation(program, "isTeapot"), false);
+}
   drawDebugGrid(sceneRotation);
 } // Ende der Funktion displayScene()
 
@@ -655,6 +682,7 @@ window.onload = function init() {
   nBuffer = gl.createBuffer();
   cBuffer = gl.createBuffer();
   tBuffer = gl.createBuffer();
+  loadTeapot();
   var texture = gl.createTexture();
   gl.activeTexture(gl.TEXTURE0);
   gl.bindTexture(gl.TEXTURE_2D, texture);
@@ -665,6 +693,9 @@ window.onload = function init() {
   // die Callbacks für das Anklicken der Buttons wird festgelegt
   // je nachdem, ob man den x-Achsen, y-Achsen oder z-Achsen-Button klickt, hat
   // axis einen anderen Wert
+  document.getElementById("ButtonC").onclick = function () {
+    cartoonEnabled = !cartoonEnabled;
+  };
   document.getElementById("ButtonT").onclick = function () {
     rotating = !rotating;
   };

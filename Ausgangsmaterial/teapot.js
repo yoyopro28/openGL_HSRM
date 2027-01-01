@@ -19,6 +19,8 @@ var teapotNormalData = [];
 var teapotVertexData = [];
 var teapotIndexData = [];
 var teapotVertexIndexBuffer;
+var teapotVertexNormalBuffer;
+var teapotVertexPositionBuffer;
 
 
 //
@@ -37,7 +39,7 @@ var teapotVertexIndexBuffer;
             
         request.onreadystatechange = function () {
             
-            if (request.readyState == 4) {
+            if (request.readyState == 4 && request.status == 200) {
 		    
                var teapotData = JSON.parse(request.responseText);
                
@@ -61,6 +63,8 @@ var teapotVertexIndexBuffer;
                   teapotIndexData.push(teapotData.indices[i]);
                    i++;
                }
+
+               drawTeapot();
             }
         }
         request.send();
@@ -74,13 +78,13 @@ var teapotVertexIndexBuffer;
 
     function drawTeapot() {
          
-        var teapotVertexNormalBuffer = gl.createBuffer();
+        teapotVertexNormalBuffer = gl.createBuffer();
         gl.bindBuffer(gl.ARRAY_BUFFER, teapotVertexNormalBuffer);
         gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(teapotNormalData), gl.STATIC_DRAW);
         teapotVertexNormalBuffer.itemSize = 3;
         teapotVertexNormalBuffer.numItems = teapotNormalData.length / 3;
 
-        var teapotVertexPositionBuffer = gl.createBuffer();
+        teapotVertexPositionBuffer = gl.createBuffer();
         gl.bindBuffer(gl.ARRAY_BUFFER, teapotVertexPositionBuffer);
         gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(teapotVertexData), gl.STATIC_DRAW);
         teapotVertexPositionBuffer.itemSize = 3;
@@ -92,6 +96,12 @@ var teapotVertexIndexBuffer;
         teapotVertexIndexBuffer.itemSize = 1;
         teapotVertexIndexBuffer.numItems = teapotIndexData.length; 
                 
+
+        
+     }
+
+     function bindTeapotBuffers() {
+
         gl.enableVertexAttribArray(gl.getAttribLocation(program, "vPosition"));
         gl.enableVertexAttribArray(gl.getAttribLocation(program, "vNormal"));
     
@@ -106,13 +116,13 @@ var teapotVertexIndexBuffer;
         
         gl.disableVertexAttribArray(gl.getAttribLocation(program, "vColor"));
         gl.disableVertexAttribArray(gl.getAttribLocation(program, "vTexCoord"));
-        
+
      }
 
 
     // dieser Aufruf sollte in der Funktion displayScene stehen, sobald alle Daten soweit vorbereitet sind
     // um die Teekanne zu zeichnen - hier wird drawElements statt wie bislang drawArrays verwendet
-        gl.drawElements(gl.TRIANGLES, teapotVertexIndexBuffer.numItems, gl.UNSIGNED_SHORT, 0); 
+        //gl.drawElements(gl.TRIANGLES, teapotVertexIndexBuffer.numItems, gl.UNSIGNED_SHORT, 0); 
 
 
    
@@ -121,7 +131,7 @@ var teapotVertexIndexBuffer;
     // dieser Aufruf sollte in der Funktion init hinzugefügt werden, damit die Daten für
     // für die Teekanne einmalig aus der Datei ausgelesen werden
 
-    loadTeapot();
+    //loadTeapot();
     
 	
 
