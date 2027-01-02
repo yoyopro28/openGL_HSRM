@@ -6,10 +6,12 @@
 -->
 
 <!doctype html>
-<html>
+<html lang="de">
   <head>
     <meta charset="utf-8" />
-    <title>Computergraphik ist toll!!!</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>WebGL Studio · OpenGL-Praktikum</title>
+    <link rel="stylesheet" href="studio.css" />
 
     <!-- Hier steht der Quellcode des Vertex-Shaders -->
     <script id="vertex-shader" type="x-shader/x-vertex">
@@ -220,85 +222,174 @@
   </head>
 
   <body>
-    <!-- Hier stehen die GUI-Elemente -->
     <img id="texImage" src="hsrm.gif" hidden />
-    <div>
-      <label id="fps"></label>
-    </div>
 
-    <div>
-      <select id="Cameralist" size="5">
-        <option selected value="0">Originalkamera</option>
-        <option value="1">x-Achse</option>
-        <option value="2">y-Achse</option>
-        <option value="3">z-Achse</option>
-        <option value="4">Pyramidenspitze</option>
-      </select>
-    </div>
+    <main>
+      <header>
+        <h1>
+          <svg class="logo" viewBox="0 0 32 34" aria-hidden="true">
+            <path fill="#958bff" d="M16 1 31 9 16 17 1 9Z" />
+            <path fill="#6857ed" d="M1 11 15 18.5V33L1 25.5Z" />
+            <path fill="#4233b5" d="M31 11 17 18.5V33L31 25.5Z" />
+          </svg>
+          WebGL Studio
+        </h1>
+        <span id="fps">FPS: –</span>
+        <button id="reset" type="button" aria-label="Zurücksetzen" title="Zurücksetzen">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 11a9 9 0 1 1 2.5 7M3 4v7h7" />
+          </svg>
+          <span>Zurücksetzen</span>
+        </button>
+      </header>
 
-    <div>
-      <button id="ButtonX">Rotate X</button>
-      <button id="ButtonY">Rotate Y</button>
-      <button id="ButtonZ">Rotate Z</button>
-      <button id="ButtonT">Rotate On/Off</button>
-      <button id="ButtonC">Cartoon On/Off</button>
-      <label>
-        Untere Schwelle
-        <input
-          id="lowerThreshold"
-          type="range"
-          min="0"
-          max="1"
-          step="0.01"
-          value="0.3"
-        />
-      </label>
-      <label>
-        Obere Schwelle
-        <input
-          id="upperThreshold"
-          type="range"
-          min="0"
-          max="1"
-          step="0.01"
-          value="0.75"
-        />
-      </label>
-      <label>
-        Umgebungslicht
-        <input
-          id="ambientIntensity"
-          type="range"
-          min="0"
-          max="1"
-          step="0.01"
-          value="0.2"
-        />
-      </label>
-      <label>
-        Glanzfaktor
-        <input
-          id="shininess"
-          type="range"
-          min="1"
-          max="200"
-          step="1"
-          value="100"
-        />
-      </label>
-      <label>
-        <input id="DebugGrid" type="checkbox" checked /> Debug-Grid (1 Einheit)
-      </label>
-      <strong style="color: #ba1820">X</strong>
-      <strong style="color: #087338">Y</strong>
-      <strong style="color: #204ecc">Z</strong>
-    </div>
+      <div class="workspace">
+        <form id="controls" aria-label="Szenensteuerung" autocomplete="off">
+          <section>
+            <label class="heading" for="Cameralist">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 6.5h4L9 4h6l2 2.5h4a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7.5a1 1 0 0 1 1-1Z" />
+                <circle cx="12" cy="13" r="4" />
+              </svg>
+              Kamera
+            </label>
+            <div class="camera">
+              <select id="Cameralist">
+                <option selected value="0">Originalkamera</option>
+                <option value="1">x-Achse</option>
+                <option value="2">y-Achse</option>
+                <option value="3">z-Achse</option>
+                <option value="4">Pyramidenspitze</option>
+              </select>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </div>
+          </section>
 
-    <!-- Hier wird der Bereich im Browser angelegt, in den gezeichnet wird -->
+          <section>
+            <div class="row">
+              <h2 class="heading">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <ellipse cx="12" cy="12" rx="4" ry="10" />
+                  <path d="M18 8.8c2.4.7 4 1.9 4 3.2 0 2.2-4.5 4-10 4S2 14.2 2 12c0-1.3 1.6-2.5 4-3.2M3 7l3 1.8-1 3" />
+                </svg>
+                Szenenrotation
+              </h2>
+              <button type="button" id="ButtonT">
+                <svg viewBox="0 0 16 16" aria-hidden="true">
+                  <path class="play" d="M3 2 14 8 3 14Z" />
+                  <path class="pause" d="M3 2h3v12H3zM10 2h3v12h-3z" />
+                </svg>
+                <span>Start</span>
+              </button>
+            </div>
+            <div class="axes" role="group" aria-label="Achse wählen und Drehung starten">
+              <button id="ButtonX" type="button" aria-label="Drehung um die X-Achse">X</button>
+              <button id="ButtonY" type="button" aria-label="Drehung um die Y-Achse">Y</button>
+              <button id="ButtonZ" type="button" aria-label="Drehung um die Z-Achse">Z</button>
+            </div>
+          </section>
 
-    <canvas id="gl-canvas" width="600" height="600">
-      The HTML 5 Canvas is not supported by your browser. Please use another
-      browser to view this page.
-    </canvas>
+          <section>
+            <button type="button" id="ButtonC" role="switch" aria-checked="true" class="heading">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m12 2 10 5-10 5L2 7zM2 12l10 5 10-5M2 17l10 5 10-5" />
+              </svg>
+              Cartoon-Shading
+            </button>
+            <div class="slider">
+              <label for="lowerThreshold">Untere Schwelle</label>
+              <output for="lowerThreshold"></output>
+              <input id="lowerThreshold" type="range" min="0" max="1" step="0.01" value="0.3" />
+            </div>
+            <div class="slider">
+              <label for="upperThreshold">Obere Schwelle</label>
+              <output for="upperThreshold"></output>
+              <input id="upperThreshold" type="range" min="0" max="1" step="0.01" value="0.75" />
+            </div>
+          </section>
+
+          <section>
+            <h2 class="heading">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" />
+              </svg>
+              Beleuchtung
+            </h2>
+            <div class="slider">
+              <label for="ambientIntensity">Umgebungslicht</label>
+              <output for="ambientIntensity"></output>
+              <input id="ambientIntensity" type="range" min="0" max="1" step="0.01" value="0.2" />
+            </div>
+            <div class="slider">
+              <label for="shininess">Glanzfaktor</label>
+              <output for="shininess"></output>
+              <input id="shininess" type="range" min="1" max="200" step="1" value="100" />
+            </div>
+          </section>
+
+          <section>
+            <label class="heading" title="Rasterweite: 1 Einheit">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="2" />
+                <path d="M9 3v18m6-18v18M3 9h18M3 15h18" />
+              </svg>
+              Debug-Grid
+              <input id="DebugGrid" type="checkbox" role="switch" checked />
+            </label>
+          </section>
+        </form>
+
+        <canvas id="gl-canvas" width="600" height="600" aria-label="WebGL-Szene">
+          Dein Browser unterstützt das Canvas-Element nicht.
+        </canvas>
+      </div>
+    </main>
+
+    <script>
+      // Die Anzeige folgt den vorhandenen WebGL-Callbacks.
+      window.addEventListener("load", () => {
+        const controls = document.getElementById("controls");
+        const rotation = document.getElementById("ButtonT");
+        const cartoon = document.getElementById("ButtonC");
+        const axes = controls.querySelectorAll(".axes button");
+        const sliders = controls.querySelectorAll('input[type="range"]');
+
+        function updateButtons() {
+          axes.forEach((button, i) => button.setAttribute("aria-pressed", i === axis));
+          rotation.classList.toggle("running", rotating);
+          rotation.querySelector("span").textContent = rotating ? "Pause" : "Start";
+          cartoon.setAttribute("aria-checked", cartoonEnabled);
+        }
+
+        function updateSlider(input) {
+          const digits = input.step === "1" ? 0 : 2;
+          const output = input.parentElement.querySelector("output");
+          output.value = input.valueAsNumber.toFixed(digits).replace(".", ",");
+          const fraction = (input.valueAsNumber - input.min) / (input.max - input.min);
+          input.style.setProperty("--progress", fraction * 100 + "%");
+        }
+
+        controls.addEventListener("click", updateButtons);
+        sliders.forEach((input) => {
+          input.addEventListener("input", () => updateSlider(input));
+          updateSlider(input);
+        });
+        updateButtons();
+
+        document.getElementById("reset").addEventListener("click", () => {
+          controls.reset();
+          theta.fill(0);
+          ownZAngle = 0;
+          axis = 0;
+          rotating = false;
+          cartoonEnabled = true;
+          sliders.forEach((input) => input.dispatchEvent(new Event("input")));
+          updateButtons();
+        });
+      });
+    </script>
   </body>
 </html>

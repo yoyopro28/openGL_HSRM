@@ -1,0 +1,313 @@
+/* Oberfläche für das WebGL-Praktikum */
+:root {
+  --accent: #6352dd;
+  --line: #e5e6ed;
+  --track: #e8e8f0;
+  color: #202135;
+  font: 14px/1.4 "Segoe UI", system-ui, sans-serif;
+  background: #f5f6fa;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: 28px;
+}
+
+main {
+  width: min(100%, 966px);
+  min-width: 0;
+}
+
+header, h1, .heading, .row, button, #fps {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+header {
+  margin-bottom: 20px;
+  gap: 20px;
+}
+
+h1 {
+  margin: 0 auto 0 0;
+  font-size: 24px;
+  letter-spacing: -0.8px;
+  gap: 11px;
+}
+
+svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.logo {
+  width: 31px;
+  height: 34px;
+  stroke: none;
+}
+
+#fps, output {
+  font: 600 13px/1.4 Consolas, monospace;
+  color: #4a5063;
+}
+
+#fps::before, .axes button::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--dot, #19a574);
+}
+
+#fps::before {
+  box-shadow: 0 0 0 4px #dff3ea;
+}
+
+button, select {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  background: white;
+  border: 1px solid #dcdfe8;
+  border-radius: 9px;
+  min-height: 37px;
+  padding: 0 13px;
+}
+
+button {
+  justify-content: center;
+  font-weight: 600;
+}
+
+button:hover, select:hover {
+  background: #f6f5ff;
+  border-color: #bcb6ef;
+}
+
+:focus-visible {
+  outline: 3px solid #978cff;
+  outline-offset: 3px;
+}
+
+#reset svg {
+  width: 16px;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(280px, 1fr) minmax(0, 600px);
+  align-items: center;
+  padding: 14px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  box-shadow: 0 8px 32px #1c245009, 0 2px 6px #1c245006;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 13px;
+  background: #e6e6ff;
+}
+
+#controls {
+  margin: 0;
+  padding: 0 26px 0 12px;
+}
+
+section {
+  display: grid;
+  gap: 10px;
+  padding: 17px 0;
+}
+
+section:first-child {
+  padding-top: 0;
+}
+
+section:last-child {
+  padding-bottom: 0;
+}
+
+section + section {
+  border-top: 1px solid var(--line);
+}
+
+.heading {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -0.2px;
+}
+
+.heading svg {
+  color: var(--accent);
+}
+
+.camera {
+  position: relative;
+}
+
+select {
+  appearance: none;
+  width: 100%;
+  padding-right: 36px;
+}
+
+.camera svg {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.row {
+  justify-content: space-between;
+}
+
+#ButtonT {
+  min-height: 30px;
+  min-width: 82px;
+  gap: 6px;
+  background: var(--accent);
+  border: 0;
+  color: white;
+  font-size: 13px;
+}
+
+#ButtonT:hover {
+  background: #4c3ebc;
+}
+
+#ButtonT svg {
+  width: 13px;
+  fill: currentColor;
+  stroke: none;
+}
+
+#ButtonT:not(.running) .pause, #ButtonT.running .play {
+  display: none;
+}
+
+.axes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+#ButtonX { --dot: #db374c; }
+#ButtonY { --dot: #14935a; }
+#ButtonZ { --dot: #386ae0; }
+
+.axes button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: #f0eeff;
+  color: #4a39bf;
+}
+
+#ButtonC, label:has(#DebugGrid) {
+  cursor: pointer;
+  min-height: 26px;
+  padding: 0;
+  background: none;
+  border: none;
+  justify-content: start;
+}
+
+#ButtonC::after, #DebugGrid {
+  appearance: none;
+  content: "";
+  cursor: pointer;
+  margin: 0 0 0 auto;
+  width: 37px;
+  height: 21px;
+  border-radius: 20px;
+  background: radial-gradient(circle at 10.5px 50%, white 7px, transparent 8px) #9399ab;
+}
+
+#ButtonC[aria-checked="true"]::after, #DebugGrid:checked {
+  background: radial-gradient(circle at 26.5px 50%, white 7px, transparent 8px) var(--accent);
+}
+
+.slider {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  color: #51556b;
+  font-size: 13px;
+}
+
+output {
+  min-width: 46px;
+  text-align: center;
+  border-radius: 5px;
+  padding: 2px 5px;
+  background: #f3f2fc;
+  color: #5143bd;
+}
+
+input[type="range"] {
+  grid-column: 1 / -1;
+  width: 100%;
+  margin: 0;
+  height: 22px;
+  appearance: none;
+  cursor: pointer;
+  background: linear-gradient(to right, var(--accent) var(--progress, 0%), var(--track) 0)
+    center / 100% 5px no-repeat;
+  --thumb: 0 1px 3px #36307335;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  background: white;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  box-shadow: var(--thumb);
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 11px;
+  height: 11px;
+  background: white;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  box-shadow: var(--thumb);
+}
+
+@media (max-width: 840px) {
+  body { padding: 16px; }
+  main { max-width: 630px; }
+  .workspace { grid-template-columns: 1fr; }
+  canvas { grid-row: 1; }
+  #controls { padding: 20px 6px 6px; }
+}
+
+@media (max-width: 520px) {
+  body { padding: 10px; }
+  header { gap: 12px; margin: 6px 2px 14px; }
+  h1 { font-size: 19px; gap: 6px; }
+  .logo { width: 24px; }
+  #reset { padding: 0 10px; }
+  #reset span { display: none; }
+  #fps { font-size: 12px; gap: 6px; }
+  .workspace { padding: 9px; border-radius: 16px; }
+}
