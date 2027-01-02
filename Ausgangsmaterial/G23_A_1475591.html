@@ -11,7 +11,42 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>WebGL Studio · OpenGL-Praktikum</title>
-    <link rel="stylesheet" href="studio.css" />
+    <link id="studioStyles" rel="stylesheet" href="studio.css" media="not all" />
+    <style id="classicStyles">
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      h1, h2, svg, output, #reset, .studio-only {
+        display: none;
+      }
+
+      .rotation, .axes {
+        display: inline-flex;
+        gap: 4px;
+        flex-wrap: wrap;
+      }
+
+      .axes {
+        order: -1;
+      }
+
+      .slider, .grid-toggle {
+        display: inline-block;
+      }
+
+      .slider input {
+        vertical-align: middle;
+      }
+
+      canvas {
+        display: block;
+        max-width: 100%;
+        height: auto;
+      }
+    </style>
 
     <!-- Hier steht der Quellcode des Vertex-Shaders -->
     <script id="vertex-shader" type="x-shader/x-vertex">
@@ -241,12 +276,13 @@
           </svg>
           <span>Zurücksetzen</span>
         </button>
+        <button id="uiToggle" type="button">Enhance UI</button>
       </header>
 
       <div class="workspace">
         <form id="controls" aria-label="Szenensteuerung" autocomplete="off">
           <section>
-            <label class="heading" for="Cameralist">
+            <label class="heading studio-only" for="Cameralist">
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M3 6.5h4L9 4h6l2 2.5h4a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7.5a1 1 0 0 1 1-1Z" />
                 <circle cx="12" cy="13" r="4" />
@@ -254,7 +290,7 @@
               Kamera
             </label>
             <div class="camera">
-              <select id="Cameralist">
+              <select id="Cameralist" size="5" aria-label="Kamera">
                 <option selected value="0">Originalkamera</option>
                 <option value="1">x-Achse</option>
                 <option value="2">y-Achse</option>
@@ -267,7 +303,7 @@
             </div>
           </section>
 
-          <section>
+          <section class="rotation">
             <div class="row">
               <h2 class="heading">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -281,13 +317,14 @@
                   <path class="play" d="M3 2 14 8 3 14Z" />
                   <path class="pause" d="M3 2h3v12H3zM10 2h3v12h-3z" />
                 </svg>
-                <span>Start</span>
+                <span class="studio-only">Start</span>
+                <span class="classic-only">Rotate On/Off</span>
               </button>
             </div>
             <div class="axes" role="group" aria-label="Achse wählen und Drehung starten">
-              <button id="ButtonX" type="button" aria-label="Drehung um die X-Achse">X</button>
-              <button id="ButtonY" type="button" aria-label="Drehung um die Y-Achse">Y</button>
-              <button id="ButtonZ" type="button" aria-label="Drehung um die Z-Achse">Z</button>
+              <button id="ButtonX" type="button"><span class="classic-only">Rotate </span>X</button>
+              <button id="ButtonY" type="button"><span class="classic-only">Rotate </span>Y</button>
+              <button id="ButtonZ" type="button"><span class="classic-only">Rotate </span>Z</button>
             </div>
           </section>
 
@@ -296,7 +333,8 @@
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="m12 2 10 5-10 5L2 7zM2 12l10 5 10-5M2 17l10 5 10-5" />
               </svg>
-              Cartoon-Shading
+              <span class="studio-only">Cartoon-Shading</span>
+              <span class="classic-only">Cartoon On/Off</span>
             </button>
             <div class="slider">
               <label for="lowerThreshold">Untere Schwelle</label>
@@ -338,7 +376,13 @@
               </svg>
               Debug-Grid
               <input id="DebugGrid" type="checkbox" role="switch" checked />
+              <span class="classic-only">(1 Einheit)</span>
             </label>
+            <span class="classic-only">
+              <strong style="color: #ba1820">X</strong>
+              <strong style="color: #087338">Y</strong>
+              <strong style="color: #204ecc">Z</strong>
+            </span>
           </section>
         </form>
 
@@ -349,6 +393,20 @@
     </main>
 
     <script>
+      // Beide Ansichten verwenden dieselben Eingabefelder und denselben WebGL-Kontext.
+      const uiToggle = document.getElementById("uiToggle");
+      const studioStyles = document.getElementById("studioStyles");
+      const classicStyles = document.getElementById("classicStyles");
+      const cameraList = document.getElementById("Cameralist");
+
+      uiToggle.addEventListener("click", () => {
+        const enhanced = studioStyles.media !== "all";
+        studioStyles.media = enhanced ? "all" : "not all";
+        classicStyles.media = enhanced ? "not all" : "all";
+        cameraList.size = enhanced ? 1 : 5;
+        uiToggle.textContent = enhanced ? "Classic UI" : "Enhance UI";
+      });
+
       // Die Anzeige folgt den vorhandenen WebGL-Callbacks.
       window.addEventListener("load", () => {
         const controls = document.getElementById("controls");
@@ -360,7 +418,7 @@
         function updateButtons() {
           axes.forEach((button, i) => button.setAttribute("aria-pressed", i === axis));
           rotation.classList.toggle("running", rotating);
-          rotation.querySelector("span").textContent = rotating ? "Pause" : "Start";
+          rotation.querySelector(".studio-only").textContent = rotating ? "Pause" : "Start";
           cartoon.setAttribute("aria-checked", cartoonEnabled);
         }
 
