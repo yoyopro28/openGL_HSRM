@@ -65,18 +65,21 @@ var lastFrameTime = 0;
 var rotating = false;
 var cartoonEnabled = true;
 
+var ambientIntensity = 0.2;
+var shininess = 100.0;
+
 // Variablen, um die Anzahl der Frames pro Sekunde zu ermitteln
 var then = Date.now() / 1000;
 var counter = 0;
 const FRAME_INTERVAL = 20;
 
-// OpenGL-Speicherobjekt f�r Farben
+// OpenGL-Speicherobjekt für Farben
 var nBuffer;
 
-// OpenGL-Speicherobjekt f�r Vertices
+// OpenGL-Speicherobjekt für Vertices
 var vBuffer;
 
-// OpenGL-Speicherobjekt f�r Normalen
+// OpenGL-Speicherobjekt für Normalen
 var nBuffer;
 
 var tBuffer;
@@ -220,11 +223,11 @@ function uploadGeometryToGPU() {
 
 function drawPyramid() {
   vertices = [
-    vec4(2, 0, 1, 1.0), //0
-    vec4(2, 0, -1, 1.0), //1
-    vec4(-2, 0, -1, 1.0), //2
-    vec4(-2, 0, 1, 1.0), //3
-    vec4(0.0, 4.0, 0.0, 1.0), //4
+    vec4(2, 0, 1, 1.0), // 0
+    vec4(2, 0, -1, 1.0), // 1
+    vec4(-2, 0, -1, 1.0), // 2
+    vec4(-2, 0, 1, 1.0), // 3
+    vec4(0.0, 4.0, 0.0, 1.0), // 4
   ];
 
   colors = Array(5).fill(vec4(1.0, 0.8, 0.0, 1.0));
@@ -329,7 +332,12 @@ function calculateLights(materialDiffuse) {
 
   var lightSpecular = vec4(1.0, 1.0, 1.0, 1.0);
 
-  var lightAmbient = vec4(0.2, 0.2, 0.2, 1.0);
+  var lightAmbient = vec4(
+    ambientIntensity,
+    ambientIntensity,
+    ambientIntensity,
+    1.0,
+  );
 
   var materialAmbient = materialDiffuse;
 
@@ -367,7 +375,7 @@ function calculateLights(materialDiffuse) {
     flatten(specularProduct),
   );
 
-  gl.uniform1f(gl.getUniformLocation(program, "shininess"), 100.0);
+  gl.uniform1f(gl.getUniformLocation(program, "shininess"), shininess);
 }
 
 //
@@ -570,29 +578,37 @@ function displayScene() {
 
   if (teapotVertexIndexBuffer) {
     bindTeapotBuffers();
-      var teapotModel = mult(sceneRotation, translate(-5.0, 0.0, 6.0));
-  teapotModel = mult(teapotModel, scalem(0.3, 0.3, 0.3));
-  teapotModel = mult(teapotModel, rotate(ownZAngle * 2, [0, 1, 0]));
+    var teapotModel = mult(sceneRotation, translate(-5.0, 0.0, 6.0));
+    teapotModel = mult(teapotModel, scalem(0.3, 0.3, 0.3));
+    teapotModel = mult(teapotModel, rotate(ownZAngle * 2, [0, 1, 0]));
 
     gl.uniformMatrix4fv(
-    gl.getUniformLocation(program, "modelMatrix"),
-    false,
-    flatten(teapotModel),
-  );
+      gl.getUniformLocation(program, "modelMatrix"),
+      false,
+      flatten(teapotModel),
+    );
 
-  normalMat = transpose(inverse(mult(view, teapotModel)));
-  gl.uniformMatrix4fv(
-    gl.getUniformLocation(program, "normalMatrix"),
-    false,
-    flatten(normalMat),
-  );
-  
-calculateLights(vec4(0.7, 0.7, 0.7, 1.0));
-  gl.uniform1i(gl.getUniformLocation(program, "isTeapot"), true);
-  gl.uniform1i(gl.getUniformLocation(program, "cartoonEnabled"), cartoonEnabled);
-  gl.drawElements(gl.TRIANGLES, teapotVertexIndexBuffer.numItems, gl.UNSIGNED_SHORT, 0);
-  gl.uniform1i(gl.getUniformLocation(program, "isTeapot"), false);
-}
+    normalMat = transpose(inverse(mult(view, teapotModel)));
+    gl.uniformMatrix4fv(
+      gl.getUniformLocation(program, "normalMatrix"),
+      false,
+      flatten(normalMat),
+    );
+
+    calculateLights(vec4(0.7, 0.7, 0.7, 1.0));
+    gl.uniform1i(gl.getUniformLocation(program, "isTeapot"), true);
+    gl.uniform1i(
+      gl.getUniformLocation(program, "cartoonEnabled"),
+      cartoonEnabled,
+    );
+    gl.drawElements(
+      gl.TRIANGLES,
+      teapotVertexIndexBuffer.numItems,
+      gl.UNSIGNED_SHORT,
+      0,
+    );
+    gl.uniform1i(gl.getUniformLocation(program, "isTeapot"), false);
+  }
   drawDebugGrid(sceneRotation);
 } // Ende der Funktion displayScene()
 
@@ -671,6 +687,34 @@ window.onload = function init() {
 
   // die über die Refenz "program" zugänglichen Shader werden aktiviert
   gl.useProgram(program);
+
+  const lowerSlider = document.getElementById("lowerThreshold");
+  const lowerLocation = gl.getUniformLocation(program, "lowerThreshold");
+  lowerSlider.oninput = function () {
+    gl.uniform1f(lowerLocation, lowerSlider.valueAsNumber);
+  };
+  lowerSlider.oninput();
+
+  const upperSlider = document.getElementById("upperThreshold");
+  const upperLocation = gl.getUniformLocation(program, "upperThreshold");
+  upperSlider.oninput = function () {
+    gl.uniform1f(upperLocation, upperSlider.valueAsNumber);
+  };
+  upperSlider.oninput();
+
+  const ambientSlider = document.getElementById("ambientIntensity");
+  const shininessSlider = document.getElementById("shininess");
+
+  ambientSlider.oninput = function () {
+    ambientIntensity = ambientSlider.valueAsNumber;
+  };
+  shininessSlider.oninput = function () {
+    shininess = shininessSlider.valueAsNumber;
+  };
+
+  ambientSlider.oninput();
+  shininessSlider.oninput();
+
   drawDebugGrid = createDebugGrid(
     gl,
     program,
