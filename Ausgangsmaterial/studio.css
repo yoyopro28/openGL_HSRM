@@ -1,14 +1,27 @@
-/* Oberfläche für das WebGL-Praktikum */
-:root {
-  --accent: #6352dd;
-  --line: #e5e6ed;
-  --track: #e8e8f0;
-  color: #202135;
-  font: 14px/1.4 "Segoe UI", system-ui, sans-serif;
-  background: #f5f6fa;
+@font-face {
+  font-family: "Space Grotesk";
+  src: url("./fonts/space-grotesk-latin.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
 }
 
-* {
+:root {
+  --nb-yellow: #ffeb3b;
+  --nb-red: #ff5252;
+  --nb-blue: #2196f3;
+  --nb-black: #000;
+  --nb-green: #4caf50;
+  --nb-orange: #ff9800;
+  --nb-paper: #fffbeb;
+  --border: 3px solid var(--nb-black);
+  --shadow: 4px 4px 0 var(--nb-black);
+  --press: transform 100ms ease, box-shadow 100ms ease;
+  color: var(--nb-black);
+  font: 400 14px/1.4 "Space Grotesk", system-ui, sans-serif;
+  background: var(--nb-paper);
+}
+
+*, *::before, *::after {
   box-sizing: border-box;
 }
 
@@ -36,74 +49,90 @@ header {
   gap: 20px;
 }
 
+h1, .heading {
+  margin: 0;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
 h1 {
-  margin: 0 auto 0 0;
-  font-size: 24px;
-  letter-spacing: -0.8px;
-  gap: 11px;
+  margin-right: auto;
+  font-size: 32px;
+  gap: 12px;
 }
 
 svg {
-  width: 19px;
-  height: 19px;
+  flex: none;
+  width: 20px;
+  height: 20px;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  stroke-width: 2.4;
 }
 
 .logo {
-  width: 31px;
-  height: 34px;
-  stroke: none;
+  width: 38px;
+  height: 40px;
 }
 
 #fps, output {
-  font: 600 13px/1.4 Consolas, monospace;
-  color: #4a5063;
+  font: 700 14px/1.25 ui-monospace, Consolas, monospace;
+  color: white;
+  background: var(--nb-black);
+  white-space: nowrap;
 }
 
-#fps::before, .axes button::before {
-  content: "";
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--dot, #19a574);
+#fps {
+  padding: 7px 12px;
 }
 
 #fps::before {
-  box-shadow: 0 0 0 4px #dff3ea;
+  content: "";
+  width: 10px;
+  height: 10px;
+  background: var(--nb-green);
 }
 
 button, select {
   font: inherit;
+  font-weight: 700;
   color: inherit;
   cursor: pointer;
   background: white;
-  border: 1px solid #dcdfe8;
-  border-radius: 9px;
-  min-height: 37px;
+  border: var(--border);
+  border-radius: 0;
+  min-height: 38px;
   padding: 0 13px;
+  box-shadow: var(--shadow);
+  transition: var(--press);
 }
 
 button {
   justify-content: center;
-  font-weight: 600;
 }
 
 button:hover, select:hover {
-  background: #f6f5ff;
-  border-color: #bcb6ef;
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 var(--nb-black);
+}
+
+button:active, select:active, .axes [aria-pressed="true"] {
+  transform: translate(4px, 4px);
+  box-shadow: none;
 }
 
 :focus-visible {
-  outline: 3px solid #978cff;
-  outline-offset: 3px;
+  outline: 4px solid var(--nb-black);
+  outline-offset: 4px;
+}
+
+#reset {
+  background: var(--nb-blue);
 }
 
 #reset svg {
-  width: 16px;
+  width: 17px;
 }
 
 .workspace {
@@ -111,29 +140,28 @@ button:hover, select:hover {
   grid-template-columns: minmax(280px, 1fr) minmax(0, 600px);
   align-items: center;
   padding: 14px;
-  background: white;
-  border: 1px solid var(--line);
-  border-radius: 22px;
-  box-shadow: 0 8px 32px #1c245009, 0 2px 6px #1c245006;
+  background: var(--nb-yellow);
+  border: 4px solid var(--nb-black);
+  box-shadow: 8px 8px 0 var(--nb-black);
 }
 
 canvas {
   display: block;
   width: 100%;
   height: auto;
-  border-radius: 13px;
+  outline: 4px solid var(--nb-black);
   background: #e6e6ff;
 }
 
 #controls {
   margin: 0;
-  padding: 0 26px 0 12px;
+  padding: 0 30px 0 10px;
 }
 
 section {
   display: grid;
   gap: 10px;
-  padding: 17px 0;
+  padding: 16px 0;
 }
 
 section:first-child {
@@ -145,18 +173,11 @@ section:last-child {
 }
 
 section + section {
-  border-top: 1px solid var(--line);
+  border-top: var(--border);
 }
 
 .heading {
-  margin: 0;
-  font-size: 15px;
-  font-weight: 650;
-  letter-spacing: -0.2px;
-}
-
-.heading svg {
-  color: var(--accent);
+  font-size: 17px;
 }
 
 .camera {
@@ -175,6 +196,15 @@ select {
   top: 50%;
   transform: translateY(-50%);
   pointer-events: none;
+  transition: transform 100ms ease;
+}
+
+select:hover + svg {
+  transform: translate(-2px, calc(-50% - 2px));
+}
+
+select:active + svg {
+  transform: translate(4px, calc(-50% + 4px));
 }
 
 .row {
@@ -182,17 +212,20 @@ select {
 }
 
 #ButtonT {
-  min-height: 30px;
-  min-width: 82px;
+  min-height: 32px;
+  min-width: 84px;
   gap: 6px;
-  background: var(--accent);
-  border: 0;
+  background: var(--nb-black);
   color: white;
-  font-size: 13px;
+  box-shadow: 4px 4px 0 var(--nb-blue);
 }
 
 #ButtonT:hover {
-  background: #4c3ebc;
+  box-shadow: 6px 6px 0 var(--nb-blue);
+}
+
+#ButtonT:active {
+  box-shadow: none;
 }
 
 #ButtonT svg {
@@ -208,26 +241,32 @@ select {
 .axes {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
+  gap: 12px;
 }
 
-#ButtonX { --dot: #db374c; }
-#ButtonY { --dot: #14935a; }
-#ButtonZ { --dot: #386ae0; }
-
-.axes button[aria-pressed="true"] {
-  border-color: var(--accent);
-  background: #f0eeff;
-  color: #4a39bf;
+.axes button {
+  font-size: 18px;
 }
 
-#ButtonC, label:has(#DebugGrid) {
+#ButtonX { background: var(--nb-red); }
+#ButtonY { background: var(--nb-green); }
+#ButtonZ { background: var(--nb-blue); }
+
+.axes [aria-pressed="true"] {
+  text-decoration: underline 3px;
+  text-underline-offset: 2px;
+}
+
+/* Für beide Schalter wandert der schwarze Block im Rahmen nach rechts. */
+#ButtonC, .grid-toggle {
   cursor: pointer;
   min-height: 26px;
   padding: 0;
   background: none;
-  border: none;
+  border: 0;
   justify-content: start;
+  transform: none;
+  box-shadow: none;
 }
 
 #ButtonC::after, #DebugGrid {
@@ -235,62 +274,82 @@ select {
   content: "";
   cursor: pointer;
   margin: 0 0 0 auto;
-  width: 37px;
-  height: 21px;
-  border-radius: 20px;
-  background: radial-gradient(circle at 10.5px 50%, white 7px, transparent 8px) #9399ab;
+  width: 46px;
+  height: 24px;
+  border: var(--border);
+  border-radius: 0;
+  background: white;
+  box-shadow: inset 18px 0 var(--nb-black);
+  transition: var(--press);
 }
 
 #ButtonC[aria-checked="true"]::after, #DebugGrid:checked {
-  background: radial-gradient(circle at 26.5px 50%, white 7px, transparent 8px) var(--accent);
+  background: var(--nb-green);
+  box-shadow: inset -18px 0 var(--nb-black);
+}
+
+#ButtonC:hover::after, .grid-toggle:hover input {
+  outline: 2px solid var(--nb-black);
+}
+
+#ButtonC:active::after, .grid-toggle:active input {
+  transform: translate(2px, 2px);
 }
 
 .slider {
   display: grid;
   grid-template-columns: 1fr auto;
   align-items: center;
-  color: #51556b;
-  font-size: 13px;
 }
 
 output {
-  min-width: 46px;
+  min-width: 50px;
   text-align: center;
-  border-radius: 5px;
-  padding: 2px 5px;
-  background: #f3f2fc;
-  color: #5143bd;
+  padding: 2px 6px;
 }
 
+/* Ein einfarbiges Rechteck zeigt den Wert auf der weißen Spur an. */
 input[type="range"] {
+  --bar: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'%3E%3Cpath d='M0 0h1v1H0z'/%3E%3C/svg%3E");
+  --rail: white var(--bar) left center / var(--progress, 0%) 100% no-repeat;
   grid-column: 1 / -1;
   width: 100%;
+  height: 24px;
   margin: 0;
-  height: 22px;
   appearance: none;
+  background: transparent;
   cursor: pointer;
-  background: linear-gradient(to right, var(--accent) var(--progress, 0%), var(--track) 0)
-    center / 100% 5px no-repeat;
-  --thumb: 0 1px 3px #36307335;
+}
+
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 10px;
+  border: var(--border);
+  background: var(--rail);
+}
+
+input[type="range"]::-moz-range-track {
+  box-sizing: border-box;
+  height: 10px;
+  border: var(--border);
+  background: var(--rail);
 }
 
 input[type="range"]::-webkit-slider-thumb {
   appearance: none;
-  width: 15px;
-  height: 15px;
-  background: white;
-  border: 2px solid var(--accent);
-  border-radius: 50%;
-  box-shadow: var(--thumb);
+  width: 20px;
+  height: 20px;
+  margin-top: -8px;
+  border: var(--border);
+  background: var(--nb-orange);
 }
 
 input[type="range"]::-moz-range-thumb {
-  width: 11px;
-  height: 11px;
-  background: white;
-  border: 2px solid var(--accent);
-  border-radius: 50%;
-  box-shadow: var(--thumb);
+  box-sizing: border-box;
+  width: 20px;
+  height: 20px;
+  border: var(--border);
+  border-radius: 0;
+  background: var(--nb-orange);
 }
 
 @media (max-width: 840px) {
@@ -298,16 +357,32 @@ input[type="range"]::-moz-range-thumb {
   main { max-width: 630px; }
   .workspace { grid-template-columns: 1fr; }
   canvas { grid-row: 1; }
-  #controls { padding: 20px 6px 6px; }
+  #controls { padding: 24px 6px 6px; }
 }
 
 @media (max-width: 520px) {
   body { padding: 10px; }
-  header { gap: 12px; margin: 6px 2px 14px; }
-  h1 { font-size: 19px; gap: 6px; }
-  .logo { width: 24px; }
-  #reset { padding: 0 10px; }
+  header { gap: 10px; margin: 6px 2px 16px; }
+  h1 { font-size: 20px; gap: 6px; }
+  .logo { width: 26px; }
+  #reset { padding: 0 8px; }
   #reset span { display: none; }
-  #fps { font-size: 12px; gap: 6px; }
-  .workspace { padding: 9px; border-radius: 16px; }
+  #fps { font-size: 12px; gap: 5px; padding: 6px; }
+  .workspace { padding: 9px; box-shadow: 5px 5px 0 var(--nb-black); }
+  .heading { font-size: 16px; }
+}
+
+@media (max-width: 360px) {
+  header { gap: 8px; }
+  h1 { font-size: 17px; }
+  .logo { width: 22px; }
+  #fps { padding: 6px 4px; font-size: 11px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --press: none; }
+  .camera svg { transition: none; }
+  button:hover, button:active, select:hover, select:active,
+  #ButtonC:active::after, .grid-toggle:active input { transform: none; }
+  select:hover + svg, select:active + svg { transform: translateY(-50%); }
 }
